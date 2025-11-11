@@ -1,0 +1,8 @@
+# Agent details
+AGENT_NAME = "agent"
+AGENT_DESCRIPTION = "An AgenticAI based online app for tracking family expenses, analyzing spending patterns, and generating reports to encourage financial discipline."
+AGENT_MODEL = "gemini-2.0-flash"
+
+# DB Details
+DB_NAME = "family_expenses.db"
+TABLE_NAME = "expenses"

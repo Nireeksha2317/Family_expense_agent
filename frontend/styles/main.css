@@ -1,0 +1,399 @@
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+/* CSS variables for colors and common values */
+:root {
+  --color-primary-dark: #004D99; /* Deep Blue */
+  --color-primary-light: #0066CC; /* Medium Blue */
+  --color-accent: #FFC107; /* Amber/Gold */
+  --color-text-dark: #333333;
+  --color-text-light: #F8F9FA;
+  --color-white: #FFFFFF;
+  --color-surface-light: #F8F9FA;
+  --color-surface-dark: #E9ECEF; /* Light Gray */
+  --color-border: #CED4DA;
+  --color-border-dark: #6C757D;
+  --color-success: #28A745;
+  --color-danger: #DC3545;
+  --color-info: #17A2B8;
+  --shadow-subtle: 0 2px 5px rgba(0, 0, 0, 0.08);
+  --shadow-medium: 0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary-dark) var(--color-surface-dark);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-dark);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-primary-dark);
+  border-radius: 10px;
+  border: 2px solid var(--color-border-dark);
+  transition: background-color 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-primary-light);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', sans-serif, "Segoe UI", Roboto, "Helvetica Neue", Arial; /* Poppins for a modern look */
+  line-height: 1.6;
+  color: var(--color-text-dark); /* Default text color for light backgrounds */
+  background-color: var(--color-surface-light); /* Light background for the entire page */
+  height: 100svh;
+  overflow: auto;
+}
+
+/* Header styles */
+header {
+  background: var(--color-primary-dark); /* Deep blue-gray header */
+  padding: 1rem 2rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-light); /* Light text for header */
+  box-shadow: var(--shadow-medium);
+}
+
+header h1 {
+  font-family: 'Poppins', sans-serif;
+  color: var(--color-text-light);
+  font-size: 2rem; /* Slightly larger for impact */
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+}
+
+nav ul li {
+  display: inline;
+  margin: 0 1rem;
+  border-radius: 0.5rem;
+}
+
+nav ul li a {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem; /* Adjusted padding */
+  color: var(--color-text-light);
+  font-weight: 500;
+}
+
+nav ul li:hover {
+  background-color: var(--color-primary-light); /* Lighter primary for hover */
+}
+
+/* Main content styles */
+main {
+  padding: 1.5rem; /* Slightly increased padding */
+  min-height: calc(100vh - 140px); /* Adjusted for header/footer height */
+  max-width: 1000px; /* Increased max-width for content */
+  margin: auto;
+}
+
+/* Footer styles */
+footer {
+  background-color: var(--color-primary-dark); /* Deep blue-gray footer */
+  color: var(--color-text-light);
+  text-align: center;
+  padding: 1rem;
+  width: 100%;
+  position: relative;
+  bottom: 0;
+  box-shadow: var(--shadow-medium);
+}
+
+/* Home page specific styles */
+.expenses-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-content { /* New rule for the div containing h2 and button */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap; /* Allow wrapping on smaller screens */
+  gap: 1rem; /* Add a gap between items */
+}
+
+.header-content h2 {
+  font-family: 'Poppins', sans-serif;
+  color: var(--color-text-dark);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  flex-shrink: 1; /* Allow heading to shrink */
+  min-width: 0; /* Allow shrinking below content size */
+}
+
+.header-content .btn {
+  background-color: var(--color-accent);
+  color: var(--color-white);
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-subtle);
+  flex-shrink: 0; /* Prevent button from shrinking */
+}
+
+.btn:hover {
+  background-color: #E6B000; /* Darker amber for hover */
+  box-shadow: var(--shadow-medium);
+}
+
+.btn-danger {
+  background-color: var(--color-danger);
+  color: var(--color-white); /* Ensure white text for contrast */
+}
+
+.btn-danger:hover {
+  background-color: #C82333; /* Darker red for hover */
+}
+
+.btn-secondary-outline {
+  background-color: transparent;
+  color: var(--color-primary-dark);
+  border: 1px solid var(--color-primary-dark);
+  box-shadow: none;
+}
+
+.btn-secondary-outline:hover {
+  background-color: var(--color-primary-dark);
+  color: var(--color-white);
+  box-shadow: var(--shadow-subtle);
+}
+
+.expense-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Explicitly two columns */
+  gap: 1.5rem;
+}
+
+.expense-card { /* Renamed from .log-card */
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  padding: 1.5rem; /* Adjusted padding */
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.expense-card:hover { /* Renamed from .log-card:hover */
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-medium);
+}
+
+.expense-info { /* Renamed from .log-info */
+  flex-grow: 1;
+  margin-bottom: 1rem; /* Adjusted margin */
+}
+
+.expense-info h3 { /* Renamed from .log-info h3 */
+  font-family: 'Poppins', sans-serif;
+  color: var(--color-primary-dark);
+  font-size: 1.4rem; /* Adjusted font size */
+  margin-bottom: 0.7rem;
+}
+
+.expense-info p { /* Renamed from .log-info p */
+  margin-bottom: 0.4rem;
+  color: var(--color-text-dark);
+  font-size: 0.9rem;
+}
+
+.expense-actions { /* Renamed from .log-actions */
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem; /* Adjusted gap */
+  align-items: center;
+  margin-top: auto;
+}
+
+.expense-actions button { /* Renamed from .log-actions button */
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-primary-light); /* Use primary-light for icons */
+  font-size: 1.1rem; /* Adjusted icon size */
+  transition: color 0.2s ease;
+  padding: 0.4rem;
+  border-radius: 50%;
+}
+
+.expense-actions button:hover { /* Renamed from .log-actions button:hover */
+  color: var(--color-accent);
+  background-color: rgba(255, 193, 7, 0.1); /* Light accent background on hover */
+}
+
+.expense-actions .btn-delete { /* Renamed from .log-actions .btn-delete */
+  color: var(--color-danger);
+}
+
+.expense-actions .btn-delete:hover {
+  background-color: rgba(220, 53, 69, 0.1); /* Light danger background on hover */
+  color: var(--color-danger);
+}
+
+/* Form Modal */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7); /* Darker overlay */
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--color-white); /* White background for modal content */
+  padding: 2rem; /* Increased padding */
+  border-radius: 0.75rem;
+  width: 90%;
+  max-width: 500px; /* Increased max-width */
+  box-shadow: var(--shadow-medium);
+  text-align: center;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h3 {
+  font-family: 'Poppins', sans-serif;
+  margin-bottom: 1.5rem; /* Adjusted margin */
+  color: var(--color-primary-dark);
+  font-size: 1.6rem; /* Adjusted font size */
+}
+
+.modal-content p {
+  margin-bottom: 1.8rem;
+  font-size: 1.1rem;
+  color: var(--color-text-dark);
+}
+
+.form-group {
+  margin-bottom: 1.2rem; /* Increased margin */
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.6rem; /* Adjusted margin */
+  font-weight: 600;
+  color: var(--color-text-dark);
+  font-size: 0.9rem;
+}
+
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group input[type="date"],
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 0.7rem 0.9rem; /* Adjusted padding */
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem; /* Slightly more rounded */
+  font-size: 0.95rem;
+  color: var(--color-text-dark);
+  background-color: var(--color-white);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="number"]:focus,
+.form-group input[type="date"]:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25); /* Accent shadow on focus */
+  outline: none;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px; /* Adjusted min-height */
+}
+
+.modal-content .btn,
+.modal-content .btn-secondary-outline {
+  /* Inherit general button styles for consistency */
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem; /* Rounded corners */
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-subtle);
+  min-width: 120px;
+  margin: 1rem 0.75rem 0;
+}
+
+.modal-content .btn {
+  background-color: var(--color-primary-light); /* Save button color */
+  color: var(--color-white);
+}
+
+.modal-content .btn:hover {
+  background-color: var(--color-primary-dark);
+  box-shadow: var(--shadow-medium);
+}
+
+/* Specific style for danger button within modal to override general modal button styles */
+.modal-content .btn-danger {
+  background-color: var(--color-danger);
+  color: var(--color-white);
+  border: none; /* Ensure no border from other rules */
+}
+
+.modal-content .btn-danger:hover {
+  background-color: #C82333; /* Darker red for hover */
+  box-shadow: var(--shadow-medium);
+}
+
+.modal-content .btn-secondary-outline {
+  background-color: transparent; /* Neutral background for cancel */
+  color: var(--color-text-dark); /* Dark text for cancel */
+  border: 1px solid var(--color-border-dark); /* Border matches text */
+}
+
+.modal-content .btn-secondary-outline:hover {
+  background-color: var(--color-surface-dark); /* Light gray on hover */
+  color: var(--color-text-dark);
+  box-shadow: var(--shadow-subtle);
+}
