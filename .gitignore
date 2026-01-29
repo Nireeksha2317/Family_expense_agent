@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# Databases
+*.db
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Backend temporary logs
+backend/test_results.txt
+backend/test_results_utf8.txt
+backend/exhaustive_test_results.txt
+backend/models_out.txt
+backend/models_full_list.txt
+backend/models.txt
+backend/test_quota.py
+backend/check_models.py
+backend/exhaustive_test.py
+backend/test_tools.py
