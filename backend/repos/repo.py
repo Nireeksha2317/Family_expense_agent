@@ -1,109 +1,112 @@
 from datetime import datetime
-import aiosqlite
+import os
 from typing import List, Optional
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy import Column, String, Float, DateTime, select, delete as sa_delete, update as sa_update
 from models.data_models import Expense
-from constants import DB_NAME, TABLE_NAME
+from constants import DATABASE_URL, TABLE_NAME
 from uuid import uuid4
 
+Base = declarative_base()
+
+class ExpenseModel(Base):
+    __tablename__ = TABLE_NAME
+    id = Column(String, primary_key=True)
+    category = Column(String)
+    amount = Column(Float)
+    date = Column(DateTime)
+    description = Column(String)
+    payer = Column(String)
+    payment_method = Column(String)
+
 class Repo:
-    def __init__(self, db_path: str = DB_NAME):
-        self.db_path = db_path
+    def __init__(self, db_url: str = DATABASE_URL):
+        # Support both postgres:// and postgresql:// (Vercel uses postgres://)
+        if db_url.startswith("postgres://"):
+            db_url = db_url.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif db_url.startswith("postgresql://"):
+            db_url = db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            
+        self.engine = create_async_engine(db_url)
+        self.async_session = sessionmaker(
+            self.engine, expire_on_commit=False, class_=AsyncSession
+        )
 
     async def init_db(self):
         """Initialize table if not exists."""
-        async with aiosqlite.connect(self.db_path) as db:
-            await db.execute(f"""
-                CREATE TABLE IF NOT EXISTS {TABLE_NAME} (
-                    id TEXT PRIMARY KEY,
-                    category TEXT,
-                    amount REAL,
-                    date TEXT,
-                    description TEXT,
-                    payer TEXT,
-                    payment_method TEXT
-                )
-            """)
-            await db.commit()
+        async with self.engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
 
     async def insert(self, expense: Expense):
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self.async_session() as session:
             if expense.id is None:
                 expense.id = str(uuid4())
-            await db.execute(f"""
-                INSERT INTO {TABLE_NAME} (id, category, amount, date, description, payer, payment_method)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                expense.id,
-                expense.category,
-                expense.amount,
-                expense.date.isoformat(),
-                expense.description,
-                expense.payer,
-                expense.payment_method
-            ))
-            await db.commit()
+            
+            db_expense = ExpenseModel(
+                id=expense.id,
+                category=expense.category,
+                amount=expense.amount,
+                date=expense.date,
+                description=expense.description,
+                payer=expense.payer,
+                payment_method=expense.payment_method
+            )
+            session.add(db_expense)
+            await session.commit()
 
     async def get(self, expense_id: str) -> Optional[Expense]:
-        query = f"""
-            SELECT id, category, amount, date, description, payer, payment_method
-            FROM {TABLE_NAME} WHERE id = ?
-        """
-        async with aiosqlite.connect(self.db_path) as db:
-            cursor = await db.execute(query, (expense_id,))
-            row = await cursor.fetchone()
+        async with self.async_session() as session:
+            result = await session.execute(select(ExpenseModel).where(ExpenseModel.id == expense_id))
+            row = result.scalar_one_or_none()
             if row:
                 return Expense(
-                    id=row[0],
-                    category=row[1],
-                    amount=row[2],
-                    date=datetime.fromisoformat(row[3]),
-                    description=row[4],
-                    payer=row[5],
-                    payment_method=row[6],
+                    id=row.id,
+                    category=row.category,
+                    amount=row.amount,
+                    date=row.date,
+                    description=row.description,
+                    payer=row.payer,
+                    payment_method=row.payment_method
                 )
             return None
 
-
     async def list(self) -> List[Expense]:
-        async with aiosqlite.connect(self.db_path) as db:
-            query = f"SELECT id, category, amount, date, description, payer, payment_method FROM {TABLE_NAME}"
-            
-            cursor = await db.execute(query)
-            rows = await cursor.fetchall()
+        async with self.async_session() as session:
+            result = await session.execute(select(ExpenseModel))
+            rows = result.scalars().all()
             return [
                 Expense(
-                    id=row[0],
-                    category=row[1],
-                    amount=row[2],
-                    date=datetime.fromisoformat(row[3]),
-                    description=row[4],
-                    payer=row[5],
-                    payment_method=row[6],
+                    id=row.id,
+                    category=row.category,
+                    amount=row.amount,
+                    date=row.date,
+                    description=row.description,
+                    payer=row.payer,
+                    payment_method=row.payment_method
                 )
                 for row in rows
             ]
 
-
     async def delete(self, expense_id: str) -> int:
-        async with aiosqlite.connect(self.db_path) as db:
-            cursor = await db.execute(f"DELETE FROM {TABLE_NAME} WHERE id = ?", (expense_id,))
-            await db.commit()
-            return cursor.rowcount
+        async with self.async_session() as session:
+            result = await session.execute(sa_delete(ExpenseModel).where(ExpenseModel.id == expense_id))
+            await session.commit()
+            return result.rowcount
 
     async def update(self, expense: Expense) -> bool:
-        async with aiosqlite.connect(self.db_path) as db:
-            cursor = await db.execute(f"""
-                UPDATE {TABLE_NAME}
-                SET category = ?, amount = ?, date = ?, description = ?, payer = ?, payment_method = ?
-                WHERE id = ?
-            """, (
-                expense.category,
-                expense.amount,
-                expense.date.isoformat(),
-                expense.description,
-                expense.payer,
-                expense.payment_method,
-                expense.id
-            ))
-            await db.commit()
-            return cursor.rowcount > 0
+        async with self.async_session() as session:
+            result = await session.execute(
+                sa_update(ExpenseModel)
+                .where(ExpenseModel.id == expense.id)
+                .values(
+                    category=expense.category,
+                    amount=expense.amount,
+                    date=expense.date,
+                    description=expense.description,
+                    payer=expense.payer,
+                    payment_method=expense.payment_method
+                )
+            )
+            await session.commit()
+            return result.rowcount > 0

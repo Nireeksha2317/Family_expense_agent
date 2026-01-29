@@ -6,3 +6,5 @@ AGENT_MODEL = "gemini-flash-lite-latest"
 # DB Details
 DB_NAME = "family_expenses.db"
 TABLE_NAME = "expenses"
+import os
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///./{DB_NAME}")

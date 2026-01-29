@@ -1,6 +1,8 @@
 // API Service configuration
 const API_CONFIG = {
-  baseURL: "http://127.0.0.1:8080", // Configure the relevant backend url
+  baseURL: window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
+    ? "http://127.0.0.1:8080"
+    : "", // Relative path for production (Vercel)
   headers: {
     "Content-Type": "application/json",
   },
@@ -29,9 +31,8 @@ class ApiService {
   static async get(endpoint, params = {}) {
     try {
       const queryString = new URLSearchParams(params).toString();
-      const url = `${buildURL(endpoint)}${
-        queryString ? `?${queryString}` : ""
-      }`;
+      const url = `${buildURL(endpoint)}${queryString ? `?${queryString}` : ""
+        }`;
 
       const response = await fetch(url, {
         method: "GET",

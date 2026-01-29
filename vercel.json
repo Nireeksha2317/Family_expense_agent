@@ -1,0 +1,23 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/run_sse",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/expenses/(.*)",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/apps/(.*)",
+      "destination": "/api/index.py"
+    }
+  ],
+  "env": {
+    "PYTHONPATH": "."
+  }
+}

@@ -10,3 +10,6 @@ python-dotenv
 python-multipart
 google-api-python-client 
 aiosqlite
+asyncpg
+sqlalchemy[asyncio]
+psycopg2-binary
